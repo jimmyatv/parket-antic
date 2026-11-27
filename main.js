@@ -570,5 +570,69 @@ document.addEventListener('DOMContentLoaded', () => {
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
   }
+/* ================= 9. LAGANA FOTO GALERIJA ================= */
+  const gallerySwiper = document.getElementById('gallerySwiper');
+  const galleryTrack = document.getElementById('galleryTrack');
+  const galPrevBtn = document.getElementById('galPrev');
+  const galNextBtn = document.getElementById('galNext');
 
+  if (gallerySwiper && galleryTrack) {
+    const galSlides = Array.from(galleryTrack.children);
+    let galIndex = 0;
+    let galStartX = 0;
+
+    const getGalPerView = () => {
+      if (window.innerWidth <= 640) return 1;
+      if (window.innerWidth <= 991) return 2;
+      return 3;
+    };
+
+    const getGalMax = () => Math.max(0, galSlides.length - getGalPerView());
+
+    const moveGallery = (idx) => {
+      const maxIdx = getGalMax();
+      galIndex = Math.max(0, Math.min(idx, maxIdx));
+      if (!galSlides.length) return;
+      const step = galSlides[0].getBoundingClientRect().width + 24;
+      galleryTrack.style.transform = `translateX(-${galIndex * step}px)`;
+    };
+
+    if (galPrevBtn) {
+      galPrevBtn.addEventListener('click', () => {
+        moveGallery(galIndex <= 0 ? getGalMax() : galIndex - 1);
+      });
+    }
+
+    if (galNextBtn) {
+      galNextBtn.addEventListener('click', () => {
+        moveGallery(galIndex >= getGalMax() ? 0 : galIndex + 1);
+      });
+    }
+
+    gallerySwiper.addEventListener(
+      'touchstart',
+      (e) => {
+        galStartX = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+
+    gallerySwiper.addEventListener(
+      'touchend',
+      (e) => {
+        const diff = e.changedTouches[0].clientX - galStartX;
+        if (diff < -40) moveGallery(galIndex >= getGalMax() ? 0 : galIndex + 1);
+        if (diff > 40) moveGallery(galIndex <= 0 ? getGalMax() : galIndex - 1);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'resize',
+      () => {
+        moveGallery(galIndex);
+      },
+      { passive: true }
+    );
+  }
 });
