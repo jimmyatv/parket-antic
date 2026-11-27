@@ -6,7 +6,7 @@
   --surface-soft: #f6f2f2;    /* Svetlo sivo-roze pozadina kartica */
   --surface-border: #eadfdf;  /* Blaga ivica kartica */
   --text-dark: #221414;       /* Tamni tekst naslova */
-  --text-muted: #665858;      /* Sivi tekst paragrafa */
+  --text-muted: #594b4b;      /* WCAG AA kontrast za paragrafe */
   --white: #ffffff;
   --font-heading: 'Barlow Condensed', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -59,6 +59,29 @@ h1, h2, h3, h4 {
   letter-spacing: 0.01em;
 }
 
+/* Pristupačnost: fokus okvir za tastaturu */
+:focus-visible {
+  outline: 2px solid #e29d9d;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background-color: var(--primary);
+  color: var(--white);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  z-index: 2000;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
 .container {
   width: 100%;
   max-width: 1260px;
@@ -102,7 +125,7 @@ h1, h2, h3, h4 {
 .why-content h2,
 .testimonials-left h2,
 .faq-side h2,
-.contact-form-side h2 {
+.booking-info-side h2 {
   font-size: clamp(2rem, 3.6vw, 3rem);
   font-weight: 800;
   color: var(--text-dark);
@@ -180,7 +203,7 @@ h1, h2, h3, h4 {
   width: 100%;
   z-index: 1001;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
   font-size: 0.82rem;
   padding: 8px 0;
 }
@@ -216,12 +239,12 @@ h1, h2, h3, h4 {
   top: 34px;
   left: 0;
   width: 100%;
-  min-height: 68px;
+  height: 68px;
   display: flex;
   align-items: center;
   z-index: 1000;
   background-color: transparent;
-  transition: top 0.3s ease, background-color 0.35s ease, box-shadow 0.35s ease, padding 0.3s ease;
+  transition: top 0.3s ease, background-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .site-header.scrolled {
@@ -234,6 +257,7 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
 }
 
 .logo {
@@ -255,7 +279,7 @@ h1, h2, h3, h4 {
 }
 
 .desktop-nav a {
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.92);
   font-size: 0.92rem;
   font-weight: 500;
   position: relative;
@@ -294,8 +318,8 @@ h1, h2, h3, h4 {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   background: transparent;
   border: none;
   padding: 0;
@@ -356,7 +380,7 @@ h1, h2, h3, h4 {
   background: var(--dark-bg);
   color: var(--white);
   z-index: 1050;
-  padding: calc(76px + env(safe-area-inset-top, 0px)) 24px 28px;
+  padding: 76px 24px 28px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -380,7 +404,7 @@ h1, h2, h3, h4 {
   font-family: var(--font-heading);
   font-size: 1.45rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.9);
   transition: color 0.25s, padding-left 0.25s;
 }
 
@@ -393,7 +417,7 @@ h1, h2, h3, h4 {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   padding-top: 18px;
   font-size: 0.88rem;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .mobile-phone {
@@ -413,14 +437,20 @@ h1, h2, h3, h4 {
   align-items: center;
   padding: 175px 0 60px;
   color: var(--white);
+  overflow: hidden;
 }
 
-.hero-bg {
+/* Hero slika zakucana u sekciju bez skakanja na resize */
+.hero-bg-img {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
   z-index: -2;
+  display: block;
 }
 
 .hero-overlay {
@@ -428,9 +458,9 @@ h1, h2, h3, h4 {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(30, 14, 14, 0.82) 0%,
-    rgba(65, 22, 22, 0.76) 55%,
-    rgba(26, 12, 12, 0.92) 100%
+    rgba(30, 14, 14, 0.84) 0%,
+    rgba(65, 22, 22, 0.78) 55%,
+    rgba(26, 12, 12, 0.93) 100%
   );
   z-index: -1;
 }
@@ -465,7 +495,7 @@ h1, h2, h3, h4 {
 }
 
 .stat-card {
-  background: rgba(24, 12, 12, 0.68);
+  background: rgba(24, 12, 12, 0.74);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   border-radius: var(--radius-md);
@@ -488,7 +518,7 @@ h1, h2, h3, h4 {
   color: #e29d9d;
 }
 
-.stat-info h3 {
+.stat-info h2.stat-title {
   font-size: 1.05rem;
   font-weight: 700;
   margin-bottom: 6px;
@@ -497,7 +527,7 @@ h1, h2, h3, h4 {
 
 .stat-info p {
   font-size: 0.84rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.84);
   line-height: 1.45;
 }
 
@@ -641,7 +671,6 @@ h1, h2, h3, h4 {
   transform: translateX(6px);
 }
 
-/* Dekorativni polukrug u donjem desnom uglu kartice */
 .process-corner {
   position: absolute;
   right: -24px;
@@ -950,17 +979,17 @@ h1, h2, h3, h4 {
 }
 
 .swiper-dot {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background-color: #dcd0d0;
+  background-color: #c5b6b6;
   border: none;
   cursor: pointer;
   transition: var(--transition);
 }
 
 .swiper-dot.active {
-  width: 26px;
+  width: 28px;
   border-radius: 999px;
   background-color: var(--primary);
 }
@@ -1102,8 +1131,8 @@ h1, h2, h3, h4 {
 }
 
 .testi-arrow-btn {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   border: none;
   background-color: var(--white);
@@ -1214,126 +1243,361 @@ h1, h2, h3, h4 {
   margin-bottom: 22px;
 }
 
-/* ================= KONTAKT FORMA IZNAD FOOTERA ================= */
-.contact-card {
+/* ================= KONTAKT / ZAKAŽITE TERMIN (WHATSAPP & VIBER STIL) ================= */
+.contact-section {
+  background-color: var(--white);
+  border-top: 1px solid var(--surface-border);
+}
+
+.booking-layout {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  background-color: var(--surface-soft);
-  border-radius: 28px;
-  overflow: hidden;
-  border: 1px solid var(--surface-border);
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 56px;
+  align-items: start;
 }
 
-.contact-form-side {
-  padding: 52px 48px;
+.booking-eyebrow {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  text-transform: uppercase;
+  margin-bottom: 10px;
 }
 
-.contact-sub {
-  margin: 12px 0 28px;
+.booking-lead {
+  margin: 16px 0 30px;
   color: var(--text-muted);
-  font-size: 0.94rem;
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
-.quote-form {
+/* Kartica okvirne procene na levoj strani */
+.estimate-card {
+  background-color: var(--surface-soft);
+  border: 1px solid var(--surface-border);
+  border-radius: 20px;
+  padding: 26px 28px;
+}
+
+.estimate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.estimate-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--primary);
+}
+
+.estimate-badge {
+  background-color: var(--primary);
+  color: var(--white);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.estimate-body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.estimate-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.estimate-label {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.estimate-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.estimate-price {
+  font-size: 1.22rem;
+  color: var(--primary);
+}
+
+/* Desna kolona: Forma */
+.booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
+  gap: 18px;
 }
 
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
 }
 
 .form-group label {
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
   color: var(--text-dark);
 }
 
 .form-group input,
+.form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 13px 16px;
-  border: 1px solid #dfd3d3;
+  padding: 14px 16px;
+  border: 1px solid #d8cccc;
   border-radius: 12px;
-  background-color: var(--white);
+  background-color: #fbf9f9;
   font-family: var(--font-body);
-  font-size: 0.94rem;
+  font-size: 0.95rem;
   color: var(--text-dark);
-  transition: border-color 0.25s, box-shadow 0.25s;
+  transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+}
+
+.form-group select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23221414' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+  cursor: pointer;
 }
 
 .form-group input:focus,
+.form-group select:focus,
 .form-group textarea:focus {
   outline: none;
+  background-color: var(--white);
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(107, 36, 36, 0.12);
+  box-shadow: 0 0 0 3px rgba(107, 36, 36, 0.14);
+}
+
+.form-group input.input-error,
+.form-group select.input-error {
+  border-color: #b42318;
+  background-color: #fff8f7;
 }
 
 .form-status {
   font-size: 0.9rem;
   font-weight: 600;
-  margin-top: 4px;
+  min-height: 4px;
 }
 
 .form-status.success {
-  color: #1f7a3e;
+  color: #166534;
 }
 
 .form-status.error {
   color: #b42318;
 }
 
-.contact-image-side {
-  position: relative;
-  min-height: 420px;
+/* Dugmad za WhatsApp i Viber jedno pored drugog */
+.messenger-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 4px;
 }
 
-.contact-image-side img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.contact-floating-badge {
-  position: absolute;
-  left: 24px;
-  right: 24px;
-  bottom: 24px;
+.btn-messenger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  border: none;
   background-color: var(--primary);
   color: var(--white);
-  padding: 18px 24px;
-  border-radius: 16px;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(107, 36, 36, 0.18);
+  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-messenger:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(107, 36, 36, 0.26);
+}
+
+/* ================= VIBER MODAL (POPUP) ================= */
+.viber-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(18, 9, 9, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2200;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.viber-modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.viber-modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--white);
+  border-radius: 22px;
+  padding: 32px 28px 28px;
   text-align: center;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.32);
+  transform: translateY(18px) scale(0.97);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.contact-floating-badge span {
-  display: block;
-  font-family: var(--font-heading);
-  font-size: 0.9rem;
-  letter-spacing: 0.06em;
-  opacity: 0.9;
+.viber-modal-overlay.active .viber-modal-box {
+  transform: translateY(0) scale(1);
 }
 
-.contact-floating-badge strong {
-  font-family: var(--font-heading);
-  font-size: 1.7rem;
+.viber-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--surface-soft);
+  color: var(--text-dark);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.viber-modal-close:hover {
+  background-color: var(--primary);
+  color: var(--white);
+}
+
+.viber-modal-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background-color: #ecfdf3;
+  color: #166534;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viber-modal-box h3 {
+  font-size: 1.65rem;
   font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 10px;
+}
+
+.viber-modal-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 18px;
+}
+
+.viber-preview-wrap {
+  text-align: left;
+  background-color: var(--surface-soft);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 20px;
+}
+
+.viber-preview-label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.viber-preview-text {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  color: var(--text-dark);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 130px;
+  overflow-y: auto;
+  line-height: 1.45;
+}
+
+.viber-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn-viber-open {
+  width: 100%;
+  background-color: #7360f2;
+  box-shadow: 0 8px 20px rgba(115, 96, 242, 0.28);
+}
+
+.btn-viber-open:hover {
+  background-color: #5d49df;
+  box-shadow: 0 12px 24px rgba(115, 96, 242, 0.36);
+}
+
+.viber-copy-again-btn {
+  background: none;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.viber-copy-again-btn:hover {
+  background-color: var(--surface-soft);
 }
 
 /* ================= FOOTER ================= */
 .site-footer {
   background-color: var(--dark-bg);
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.84);
   padding-top: 72px;
 }
 
@@ -1354,7 +1618,7 @@ h1, h2, h3, h4 {
   line-height: 1.65;
 }
 
-.footer-col h4 {
+.footer-col h3 {
   color: var(--white);
   font-size: 1.15rem;
   margin-bottom: 18px;
@@ -1372,7 +1636,7 @@ h1, h2, h3, h4 {
 }
 
 .footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
   padding: 20px 0;
   font-size: 0.84rem;
 }
@@ -1446,30 +1710,39 @@ h1, h2, h3, h4 {
 
 /* ================= FULL RESPONSIVE (TABLET I MOBILNI) ================= */
 @media (max-width: 1024px) {
-    .reveal-left,
+  .reveal-left,
   .reveal-right {
     transform: translateY(24px);
   }
+
   .top-bar {
     display: none !important;
   }
 
-  .site-header {
+  .site-header,
+  .site-header.scrolled {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
-    height: auto;
-    min-height: 64px;
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px;
+    height: 68px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .site-header.menu-open {
+    z-index: 1200;
+  }
+
+  .site-header {
     background-color: transparent;
     box-shadow: none;
-    transition: background-color 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
   }
 
   .site-header.scrolled {
-    top: 0;
-    padding: calc(18px + env(safe-area-inset-top, 0px)) 0 12px;
     background-color: #1e0f0f;
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
   }
@@ -1508,7 +1781,7 @@ h1, h2, h3, h4 {
   .why-grid,
   .testimonials-grid,
   .faq-grid,
-  .contact-card {
+  .booking-layout {
     grid-template-columns: 1fr;
   }
 
@@ -1524,11 +1797,6 @@ h1, h2, h3, h4 {
 @media (max-width: 680px) {
   .section-padding {
     padding: 64px 0;
-  }
-
-  .top-bar-left {
-    gap: 12px;
-    font-size: 0.76rem;
   }
 
   .hero-section {
@@ -1567,11 +1835,16 @@ h1, h2, h3, h4 {
     padding: 32px 24px;
   }
 
-  .contact-form-side {
-    padding: 36px 24px;
+  .estimate-card {
+    padding: 22px 20px;
   }
 
-  .form-row {
+  .estimate-header {
+    flex-wrap: wrap;
+  }
+
+  .form-row,
+  .messenger-buttons {
     grid-template-columns: 1fr;
   }
 
@@ -1584,5 +1857,309 @@ h1, h2, h3, h4 {
     flex-direction: column;
     gap: 8px;
     text-align: center;
+  }
+}
+
+/* ================= FOTO GALERIJA (16 SLIKA RAZLIČITIH DIMENZIJA) + LIGHTBOX ================= */
+.gallery-section {
+  background-color: #fbf9f9;
+  border-top: 1px solid var(--surface-border);
+}
+
+.gallery-section h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 800;
+  color: var(--text-dark);
+}
+
+.gallery-subtitle {
+  color: var(--text-muted);
+  font-size: 0.94rem;
+  max-width: 340px;
+}
+
+.photo-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.gallery-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: 1px solid var(--surface-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--surface-soft);
+  cursor: pointer;
+  transition: transform 0.32s ease, box-shadow 0.32s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 28px rgba(34, 20, 20, 0.14);
+}
+
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 0.5s ease;
+}
+
+.gallery-card:hover img {
+  transform: scale(1.05);
+}
+
+/* Uklonjen plus kružić */
+/* Diskretna tamna staklena Expand ikonica (bez menjanja HTML-a) */
+.gallery-zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(24, 12, 12, 0.62);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0; /* sakriva stari tekstualni plus (+) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cpolyline points='9 21 3 21 3 15'/%3E%3Cline x1='21' y1='3' x2='14' y2='10'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.gallery-card:hover .gallery-zoom-badge {
+  background-color: var(--primary);
+  transform: scale(1.08);
+}
+
+/* Sakriva slike 9-16 dok se ne klikne "Prikaži sve" */
+.gallery-card.gallery-extra {
+  display: none;
+}
+
+.photo-gallery-grid.expanded .gallery-card.gallery-extra {
+  display: block;
+}
+
+.gallery-actions {
+  margin-top: 36px;
+}
+
+#toggleGalleryBtn.expanded .btn-circle {
+  transform: rotate(180deg);
+}
+
+/* Lightbox preko celog ekrana - visok z-index da X bude iznad svega */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(14, 8, 8, 0.95);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.lightbox-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.lightbox-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10002;
+  pointer-events: none;
+}
+
+.lightbox-counter {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.14);
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.lightbox-close {
+  pointer-events: auto;
+  position: relative;
+  z-index: 10003;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(30, 15, 15, 0.85);
+  color: var(--white);
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.lightbox-close:hover {
+  background-color: var(--primary);
+}
+
+.lightbox-stage {
+  position: relative;
+  z-index: 10000;
+  width: 100%;
+  height: 100%;
+  padding: 74px 76px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-img {
+  max-width: 100%;
+  max-height: 82vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  user-select: none;
+}
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(30, 15, 15, 0.75);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10002;
+  transition: background-color 0.2s ease;
+}
+
+.lightbox-nav:hover {
+  background-color: var(--primary);
+}
+
+.lightbox-prev {
+  left: 20px;
+}
+
+.lightbox-next {
+  right: 20px;
+}
+
+/* Responzivnost galerije - lepši raspored na telefonu */
+@media (max-width: 1024px) {
+  .photo-gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 680px) {
+  .gallery-section .section-header-row {
+    margin-bottom: 28px;
+    gap: 10px;
+  }
+
+  .photo-gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .gallery-card {
+    aspect-ratio: 1 / 1;
+    border-radius: 14px;
+  }
+
+  /* Svaka 3. grupa ima jednu veliku široku sliku preko oba stupca za dinamiku */
+  .gallery-card:nth-child(3n + 1) {
+    grid-column: span 2;
+    aspect-ratio: 16 / 10;
+  }
+
+  .lightbox-stage {
+    padding: 72px 14px 84px;
+  }
+
+  .lightbox-nav {
+    top: auto;
+    bottom: 22px;
+    transform: none;
+  }
+
+  .lightbox-prev {
+    left: calc(50% - 58px);
+  }
+
+  .lightbox-next {
+    right: calc(50% - 58px);
+  }
+}
+
+.btn-messenger i {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+/* Slika zakucana u oba okvira: popunjava div, prati resize i čuva glavu u kadru */
+.about-img-main {
+  overflow: hidden;
+  height: 360px;
+}
+
+.about-img-sub {
+  overflow: hidden;
+  height: 220px;
+}
+
+.about-img-main img,
+.about-img-sub img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 12%;
+  display: block;
+}
+
+@media (max-width: 680px) {
+  .about-img-main {
+    height: 280px;
+  }
+
+  .about-img-sub {
+    height: 170px;
   }
 }

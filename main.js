@@ -1,37 +1,32 @@
 document.addEventListener('DOMContentLoaded', () => {
-  /* ================= 1. STICKY HEADER, VIEWPORT SYNC & BACK TO TOP NA 60px ================= */
+  /* ================= 1. STICKY HEADER & BACK TO TOP NA 60px ================= */
   const siteHeader = document.getElementById('siteHeader');
   const backToTopBtn = document.getElementById('backToTop');
 
-  const syncViewportOffset = () => {
-    if (window.innerWidth <= 1024 && window.visualViewport) {
-      const offsetTop = Math.max(0, window.visualViewport.offsetTop);
-      siteHeader.style.top = `${offsetTop}px`;
-    } else {
-      siteHeader.style.top = '';
+  let isScrolled = false;
+  let scrollTicking = false;
+
+  const updateScrollState = () => {
+    const scrollY = window.scrollY || window.pageYOffset;
+    const shouldBeScrolled = scrollY > 60;
+
+    if (shouldBeScrolled !== isScrolled) {
+      isScrolled = shouldBeScrolled;
+      siteHeader.classList.toggle('scrolled', isScrolled);
+      backToTopBtn.classList.toggle('visible', isScrolled);
     }
+    scrollTicking = false;
   };
 
   const handleScroll = () => {
-    const scrollY = window.scrollY || window.pageYOffset;
-
-    if (scrollY > 60) {
-      siteHeader.classList.add('scrolled');
-      backToTopBtn.classList.add('visible');
-    } else {
-      siteHeader.classList.remove('scrolled');
-      backToTopBtn.classList.remove('visible');
+    if (!scrollTicking) {
+      window.requestAnimationFrame(updateScrollState);
+      scrollTicking = true;
     }
-
-    syncViewportOffset();
   };
 
   window.addEventListener('scroll', handleScroll, { passive: true });
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener('scroll', syncViewportOffset, { passive: true });
-    window.visualViewport.addEventListener('resize', syncViewportOffset, { passive: true });
-  }
-  handleScroll();
+  updateScrollState();
 
   backToTopBtn.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -51,6 +46,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     hamburgerBtn.classList.toggle('active', isOpen);
     hamburgerBtn.setAttribute('aria-expanded', String(isOpen));
+    hamburgerBtn.setAttribute(
+      'aria-label',
+      isOpen ? 'Zatvori navigacioni meni' : 'Otvori navigacioni meni'
+    );
     siteHeader.classList.toggle('menu-open', isOpen);
     mobileDrawer.classList.toggle('active', isOpen);
     mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
@@ -67,25 +66,31 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ================= 3. VIEWPORT SCROLL-REVEAL & BROJAČI (INTERSECTION OBSERVER) ================= */
   const revealElements = document.querySelectorAll('.reveal-up, .reveal-left, .reveal-right');
 
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
 
-        const el = entry.target;
-        const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
+          const el = entry.target;
+          const delay = parseInt(el.getAttribute('data-delay') || '0', 10);
 
-        setTimeout(() => {
-          el.classList.add('in-view');
-        }, delay);
+          if (delay > 0) {
+            setTimeout(() => el.classList.add('in-view'), delay);
+          } else {
+            el.classList.add('in-view');
+          }
 
-        observer.unobserve(el);
-      });
-    },
-    { threshold: 0.15 }
-  );
+          observer.unobserve(el);
+        });
+      },
+      { threshold: 0.12 }
+    );
 
-  revealElements.forEach((el) => revealObserver.observe(el));
+    revealElements.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealElements.forEach((el) => el.classList.add('in-view'));
+  }
 
   // Animirani brojači (pokreću se kad broj uđe u viewport)
   const counters = document.querySelectorAll('.counter');
@@ -111,18 +116,24 @@ document.addEventListener('DOMContentLoaded', () => {
     requestAnimationFrame(update);
   };
 
-  const counterObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        animateCounter(entry.target);
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.5 }
-  );
+  if ('IntersectionObserver' in window) {
+    const counterObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          animateCounter(entry.target);
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.5 }
+    );
 
-  counters.forEach((c) => counterObserver.observe(c));
+    counters.forEach((c) => counterObserver.observe(c));
+  } else {
+    counters.forEach((c) => {
+      c.textContent = c.getAttribute('data-target');
+    });
+  }
 
   /* ================= 4. SWIPER / CAROUSEL ZA PROJEKTE (STRELICE, TAČKICE, SWIPE PALCEM) ================= */
   const swiperContainer = document.getElementById('projectsSwiper');
@@ -133,6 +144,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const dotsContainer = document.getElementById('projDots');
 
   let currentIndex = 0;
+  let cachedSlideStep = 0;
 
   const getSlidesPerView = () => {
     if (window.innerWidth <= 680) return 1;
@@ -142,28 +154,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const getMaxIndex = () => Math.max(0, slides.length - getSlidesPerView());
 
-  const buildDots = () => {
-    dotsContainer.innerHTML = '';
-    const totalPages = getMaxIndex() + 1;
-    for (let i = 0; i < totalPages; i++) {
-      const dot = document.createElement('button');
-      dot.className = 'swiper-dot' + (i === currentIndex ? ' active' : '');
-      dot.setAttribute('aria-label', `Strana ${i + 1}`);
-      dot.addEventListener('click', () => goToSlide(i));
-      dotsContainer.appendChild(dot);
+  const measureSlideStep = () => {
+    if (slides.length > 0) {
+      cachedSlideStep = slides[0].getBoundingClientRect().width + 24;
     }
   };
 
   const updateDots = () => {
     const dots = dotsContainer.querySelectorAll('.swiper-dot');
-    dots.forEach((d, idx) => d.classList.toggle('active', idx === currentIndex));
+    dots.forEach((d, idx) => {
+      const isActive = idx === currentIndex;
+      d.classList.toggle('active', isActive);
+      if (isActive) {
+        d.setAttribute('aria-current', 'true');
+      } else {
+        d.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  const buildDots = () => {
+    dotsContainer.innerHTML = '';
+    const totalPages = getMaxIndex() + 1;
+    for (let i = 0; i < totalPages; i++) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'swiper-dot' + (i === currentIndex ? ' active' : '');
+      dot.setAttribute('aria-label', `Prikaži grupu projekata ${i + 1}`);
+      if (i === currentIndex) {
+        dot.setAttribute('aria-current', 'true');
+      }
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
   };
 
   const goToSlide = (index) => {
     const maxIdx = getMaxIndex();
     currentIndex = Math.max(0, Math.min(index, maxIdx));
-    const slideWidth = slides[0].getBoundingClientRect().width + 24;
-    track.style.transform = `translateX(-${currentIndex * slideWidth}px)`;
+    if (!cachedSlideStep) measureSlideStep();
+    track.style.transform = `translateX(-${currentIndex * cachedSlideStep}px)`;
     updateDots();
   };
 
@@ -211,12 +241,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (diff > 50) prevBtn.click();
   });
 
-  window.addEventListener('resize', () => {
-    buildDots();
-    goToSlide(currentIndex);
-    syncViewportOffset();
-  });
+  let resizeTimer;
+  window.addEventListener(
+    'resize',
+    () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        measureSlideStep();
+        buildDots();
+        goToSlide(currentIndex);
+      }, 100);
+    },
+    { passive: true }
+  );
 
+  measureSlideStep();
   buildDots();
 
   /* ================= 5. UTISCI KLIJENATA (TESTIMONIALS SLIDER) ================= */
@@ -301,68 +340,324 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  /* ================= 7. KONTAKT FORMA (FRONT-END VALIDACIJA + MAILTO/API SPREMNO) ================= */
-  const quoteForm = document.getElementById('quoteForm');
+  /* ================= 7. ZAKAŽITE TERMIN (PROCENA UŽIVO + WHATSAPP DIREKT + VIBER COPY MODAL) ================= */
+  const PHONE_E164 = '381600595101'; // +381 60 059 5101
+
+  const spaceTypeEl = document.getElementById('spaceType');
+  const squareMetersEl = document.getElementById('squareMeters');
+  const serviceTypeEl = document.getElementById('serviceType');
+  const preferredDateEl = document.getElementById('preferredDate');
+  const fullNameEl = document.getElementById('fullName');
+  const phoneEl = document.getElementById('phone');
+  const messageEl = document.getElementById('message');
   const formStatus = document.getElementById('formStatus');
 
-  quoteForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  // Elementi u levoj kartici okvirne procene
+  const estSpaceText = document.getElementById('estSpaceText');
+  const estDurationText = document.getElementById('estDurationText');
+  const estPriceText = document.getElementById('estPriceText');
+  const estBadge = document.getElementById('estBadge');
 
-    const fullName = document.getElementById('fullName').value.trim();
-    const phone = document.getElementById('phone').value.trim();
-    const email = document.getElementById('email').value.trim();
-    const message = document.getElementById('message').value.trim();
+  // Postavi današnji datum kao podrazumevani i minimalni
+  const todayObj = new Date();
+  const yyyy = todayObj.getFullYear();
+  const mm = String(todayObj.getMonth() + 1).padStart(2, '0');
+  const dd = String(todayObj.getDate()).padStart(2, '0');
+  const todayISO = `${yyyy}-${mm}-${dd}`;
 
-    if (!fullName || !phone || !message) {
-      formStatus.className = 'form-status error';
-      formStatus.textContent = 'Molimo vas da popunite sva obavezna polja (*).';
-      return;
+  if (preferredDateEl) {
+    preferredDateEl.value = todayISO;
+    preferredDateEl.min = todayISO;
+  }
+
+  // Živa kalkulacija / ažuriranje kartice sa leve strane
+  const updateLiveEstimate = () => {
+    const selectedSpace = spaceTypeEl.value;
+    const areaExtra = squareMetersEl.value.trim();
+    estSpaceText.textContent = areaExtra ? `${selectedSpace} (${areaExtra})` : selectedSpace;
+
+    const selectedOption = serviceTypeEl.options[serviceTypeEl.selectedIndex];
+    if (selectedOption) {
+      estDurationText.textContent = selectedOption.getAttribute('data-duration') || '~ 2 do 4 dana';
+      estPriceText.textContent = selectedOption.getAttribute('data-price') || 'Besplatna procena';
+      estBadge.textContent = selectedOption.getAttribute('data-badge') || 'Besplatna procena';
+    }
+  };
+
+  spaceTypeEl.addEventListener('change', updateLiveEstimate);
+  serviceTypeEl.addEventListener('change', updateLiveEstimate);
+  squareMetersEl.addEventListener('input', updateLiveEstimate);
+  updateLiveEstimate();
+
+  // Uklanjanje crvene ivice čim korisnik počne da kuca
+  [preferredDateEl, fullNameEl, phoneEl].forEach((input) => {
+    input.addEventListener('input', () => {
+      input.classList.remove('input-error');
+      if (formStatus.classList.contains('error')) {
+        formStatus.textContent = '';
+        formStatus.className = 'form-status';
+      }
+    });
+  });
+
+  // Formatiranje datuma u čitljiv format DD.MM.YYYY.
+  const formatDateSr = (isoStr) => {
+    if (!isoStr || !isoStr.includes('-')) return isoStr || 'Po dogovoru';
+    const [y, m, d] = isoStr.split('-');
+    return `${d}.${m}.${y}.`;
+  };
+
+  // Validacija i sastavljanje poruke
+  const validateAndBuildMessage = () => {
+    const fullName = fullNameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    const prefDate = preferredDateEl.value;
+
+    let hasError = false;
+    if (!fullName) {
+      fullNameEl.classList.add('input-error');
+      hasError = true;
+    }
+    if (!phone) {
+      phoneEl.classList.add('input-error');
+      hasError = true;
+    }
+    if (!prefDate) {
+      preferredDateEl.classList.add('input-error');
+      hasError = true;
     }
 
-    const WEB3FORMS_KEY = '';
+    if (hasError) {
+      formStatus.className = 'form-status error';
+      formStatus.textContent = 'Molimo popunite sva obavezna polja označena zvezdicom (*).';
+      return null;
+    }
 
-    if (WEB3FORMS_KEY) {
+    formStatus.className = 'form-status';
+    formStatus.textContent = '';
+
+    const space = spaceTypeEl.value;
+    const area = squareMetersEl.value.trim() || 'Nije navedeno';
+    const service = serviceTypeEl.value;
+    const dateFormatted = formatDateSr(prefDate);
+    const note = messageEl.value.trim();
+
+    const lines = [
+      'Pozdrav Parket Antic, želim da zakažem termin / procenu:',
+      '',
+      `• Ime i prezime: ${fullName}`,
+      `• Telefon: ${phone}`,
+      `• Prostor / podloga: ${space}`,
+      `• Kvadratura i lokacija: ${area}`,
+      `• Potrebna usluga: ${service}`,
+      `• Željeni datum: ${dateFormatted}`,
+    ];
+
+    if (note) {
+      lines.push(`• Napomena: ${note}`);
+    }
+
+    return lines.join('\n');
+  };
+
+  // Pouzdano kopiranje u clipboard (radi i na iOS/Android pregledačima)
+  const copyTextToClipboard = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
       try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            subject: `Novi upit za parket - ${fullName}`,
-            name: fullName,
-            phone,
-            email,
-            message,
-          }),
-        });
-        if (res.ok) {
-          formStatus.className = 'form-status success';
-          formStatus.textContent = 'Hvala! Vaš upit je uspešno poslat. Javićemo vam se uskoro.';
-          quoteForm.reset();
-          return;
-        }
+        await navigator.clipboard.writeText(text);
+        return true;
       } catch (err) {
-        // Nastavlja na fallback ispod
+        // prelazi na fallback ispod
       }
     }
 
-    formStatus.className = 'form-status success';
-    formStatus.textContent = 'Hvala! Upit je pripremljen — otvaramo vaš email klijent za slanje.';
+    const tempArea = document.createElement('textarea');
+    tempArea.value = text;
+    tempArea.setAttribute('readonly', '');
+    tempArea.style.position = 'fixed';
+    tempArea.style.top = '-9999px';
+    tempArea.style.opacity = '0';
+    document.body.appendChild(tempArea);
+    tempArea.focus();
+    tempArea.select();
+    tempArea.setSelectionRange(0, text.length);
 
-    const mailSubject = encodeURIComponent(`Upit za ponudu - ${fullName}`);
-    const mailBody = encodeURIComponent(
-      `Ime i prezime: ${fullName}\nTelefon: ${phone}\nEmail: ${email || 'Nije unet'}\n\nOpis radova:\n${message}`
-    );
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (e) {
+      copied = false;
+    }
+    document.body.removeChild(tempArea);
+    return copied;
+  };
 
+  // 1) WHATSAPP DUGME — odmah otvara čat sa nalepljenom porukom
+  const sendWhatsappBtn = document.getElementById('sendWhatsappBtn');
+  sendWhatsappBtn.addEventListener('click', () => {
+    const msg = validateAndBuildMessage();
+    if (!msg) return;
+
+    const waUrl = `https://wa.me/${PHONE_E164}?text=${encodeURIComponent(msg)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  });
+
+  // 2) VIBER DUGME — kopira tekst u clipboard i otvara modal (NE koristi forward!)
+  const sendViberBtn = document.getElementById('sendViberBtn');
+  const viberModal = document.getElementById('viberModal');
+  const closeViberModalBtn = document.getElementById('closeViberModal');
+  const viberPreviewText = document.getElementById('viberPreviewText');
+  const openViberChatLink = document.getElementById('openViberChatLink');
+  const copyAgainViberBtn = document.getElementById('copyAgainViberBtn');
+
+  let lastCopiedViberMsg = '';
+
+  const openViberModal = (messageText) => {
+    lastCopiedViberMsg = messageText;
+    viberPreviewText.textContent = messageText;
+    openViberChatLink.setAttribute('href', `viber://chat?number=%2B${PHONE_E164}`);
+    viberModal.classList.add('active');
+    viberModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  };
+
+  const closeViberModal = () => {
+    viberModal.classList.remove('active');
+    viberModal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  };
+
+  sendViberBtn.addEventListener('click', async () => {
+    const msg = validateAndBuildMessage();
+    if (!msg) return;
+
+    await copyTextToClipboard(msg);
+    openViberModal(msg);
+  });
+
+  copyAgainViberBtn.addEventListener('click', async () => {
+    if (!lastCopiedViberMsg) return;
+    await copyTextToClipboard(lastCopiedViberMsg);
+    copyAgainViberBtn.textContent = '✓ Tekst je ponovo kopiran!';
     setTimeout(() => {
-      window.location.href = `mailto:antaantica@gmail.com?subject=${mailSubject}&body=${mailBody}`;
-      quoteForm.reset();
-    }, 800);
+      copyAgainViberBtn.textContent = 'Kopiraj tekst ponovo';
+    }, 2000);
+  });
+
+  openViberChatLink.addEventListener('click', () => {
+    setTimeout(closeViberModal, 400);
+  });
+
+  closeViberModalBtn.addEventListener('click', closeViberModal);
+
+  viberModal.addEventListener('click', (e) => {
+    if (e.target === viberModal) closeViberModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (viberModal.classList.contains('active')) {
+        closeViberModal();
+      } else if (hamburgerBtn.classList.contains('active')) {
+        toggleMenu(false);
+        hamburgerBtn.focus();
+      }
+    }
   });
 
   /* ================= 8. GODINA U FOOTERU ================= */
   const yearEl = document.getElementById('currentYear');
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+
+  /* ================= 9. FOTO GALERIJA (PRIKAŽI SVE + LIGHTBOX SA SWIPE PODRŠKOM) ================= */
+  const photoGalleryGrid = document.getElementById('photoGalleryGrid');
+  const toggleGalleryBtn = document.getElementById('toggleGalleryBtn');
+  const toggleGalleryText = document.getElementById('toggleGalleryText');
+  const galleryCards = Array.from(document.querySelectorAll('.gallery-card'));
+
+  const lightbox = document.getElementById('galleryLightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+  const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxStage = document.getElementById('lightboxStage');
+
+  if (photoGalleryGrid && toggleGalleryBtn) {
+    toggleGalleryBtn.addEventListener('click', () => {
+      const isExpanded = photoGalleryGrid.classList.toggle('expanded');
+      toggleGalleryBtn.classList.toggle('expanded', isExpanded);
+      toggleGalleryBtn.setAttribute('aria-expanded', String(isExpanded));
+      toggleGalleryText.textContent = isExpanded
+        ? 'PRIKAŽI MANJE FOTOGRAFIJA'
+        : `PRIKAŽI SVE FOTOGRAFIJE (${galleryCards.length})`;
+    });
+  }
+
+  if (lightbox && galleryCards.length > 0) {
+    let activePhotoIdx = 0;
+
+    const showPhotoAt = (idx) => {
+      activePhotoIdx = (idx + galleryCards.length) % galleryCards.length;
+      const targetImg = galleryCards[activePhotoIdx].querySelector('img');
+      lightboxImg.src = targetImg.getAttribute('src');
+      lightboxImg.alt = targetImg.getAttribute('alt') || `Rad ${activePhotoIdx + 1}`;
+      lightboxCounter.textContent = `${activePhotoIdx + 1} / ${galleryCards.length}`;
+    };
+
+    const openLightbox = (idx) => {
+      showPhotoAt(idx);
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeLightbox = () => {
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    };
+
+    galleryCards.forEach((card, idx) => {
+      card.addEventListener('click', () => openLightbox(idx));
+    });
+
+    lightboxPrev.addEventListener('click', () => showPhotoAt(activePhotoIdx - 1));
+    lightboxNext.addEventListener('click', () => showPhotoAt(activePhotoIdx + 1));
+    lightboxClose.addEventListener('click', closeLightbox);
+
+    lightboxStage.addEventListener('click', (e) => {
+      if (e.target === lightboxStage) closeLightbox();
+    });
+
+    // Tastatura (Levo, Desno, Escape)
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('active')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') showPhotoAt(activePhotoIdx - 1);
+      if (e.key === 'ArrowRight') showPhotoAt(activePhotoIdx + 1);
+    });
+
+    // Swipe prstom levo/desno na telefonu u Lightbox-u
+    let lbTouchStartX = 0;
+    lightbox.addEventListener(
+      'touchstart',
+      (e) => {
+        lbTouchStartX = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+
+    lightbox.addEventListener(
+      'touchend',
+      (e) => {
+        const diff = e.changedTouches[0].clientX - lbTouchStartX;
+        if (diff < -40) showPhotoAt(activePhotoIdx + 1);
+        if (diff > 40) showPhotoAt(activePhotoIdx - 1);
+      },
+      { passive: true }
+    );
   }
 });
