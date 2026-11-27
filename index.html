@@ -656,7 +656,7 @@
       </div>
     </section>
 
-    <!-- ================= FOTO GALERIJA RADOVA ================= -->
+    <!-- ================= FOTO GALERIJA RADOVA (SWIPER - 16 SLIKA) ================= -->
     <section class="gallery-section section-padding" id="galerija" aria-labelledby="galleryHeading">
       <div class="container">
         <div class="section-header-row reveal-up">
@@ -664,87 +664,39 @@
             <span class="section-tag"><i class="tag-dot" aria-hidden="true"></i> NAŠA GALERIJA RADOVA</span>
             <h2 id="galleryHeading">FOTOGRAFIJE SA TERENA BEZ FILTERA</h2>
           </div>
-          <p class="gallery-subtitle">Kliknite na bilo koju fotografiju za uvećani prikaz celog rada.</p>
+
+          <div class="swiper-controls">
+            <button type="button" class="swiper-btn" id="galPrev" aria-label="Prethodna slika u galeriji">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="swiper-btn" id="galNext" aria-label="Sledeća slika u galeriji">
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
 
-        <div class="photo-gallery-grid reveal-up" id="photoGalleryGrid">
-          <!-- Prvih 8 slika (odmah vidljive) -->
-          <button type="button" class="gallery-card" data-index="0" aria-label="Uvećaj fotografiju rada 1">
-            <img src="img/gallery1.jpg" alt="Parket Antic Niš - rad 1" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="1" aria-label="Uvećaj fotografiju rada 2">
-            <img src="img/gallery2.jpg" alt="Parket Antic Niš - rad 2" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="2" aria-label="Uvećaj fotografiju rada 3">
-            <img src="img/gallery3.jpg" alt="Parket Antic Niš - rad 3" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="3" aria-label="Uvećaj fotografiju rada 4">
-            <img src="img/gallery4.jpg" alt="Parket Antic Niš - rad 4" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="4" aria-label="Uvećaj fotografiju rada 5">
-            <img src="img/gallery5.jpg" alt="Parket Antic Niš - rad 5" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="5" aria-label="Uvećaj fotografiju rada 6">
-            <img src="img/gallery6.jpg" alt="Parket Antic Niš - rad 6" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="6" aria-label="Uvećaj fotografiju rada 7">
-            <img src="img/gallery7.jpg" alt="Parket Antic Niš - rad 7" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card" data-index="7" aria-label="Uvećaj fotografiju rada 8">
-            <img src="img/gallery8.jpg" alt="Parket Antic Niš - rad 8" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-
-          <!-- Preostalih 8 slika (otvaraju se na dugme ispod) -->
-          <button type="button" class="gallery-card gallery-extra" data-index="8" aria-label="Uvećaj fotografiju rada 9">
-            <img src="img/gallery9.jpg" alt="Parket Antic Niš - rad 9" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="9" aria-label="Uvećaj fotografiju rada 10">
-            <img src="img/gallery10.jpg" alt="Parket Antic Niš - rad 10" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="10" aria-label="Uvećaj fotografiju rada 11">
-            <img src="img/gallery11.jpg" alt="Parket Antic Niš - rad 11" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="11" aria-label="Uvećaj fotografiju rada 12">
-            <img src="img/gallery12.jpg" alt="Parket Antic Niš - rad 12" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="12" aria-label="Uvećaj fotografiju rada 13">
-            <img src="img/gallery13.jpg" alt="Parket Antic Niš - rad 13" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="13" aria-label="Uvećaj fotografiju rada 14">
-            <img src="img/gallery14.jpg" alt="Parket Antic Niš - rad 14" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="14" aria-label="Uvećaj fotografiju rada 15">
-            <img src="img/gallery15.jpg" alt="Parket Antic Niš - rad 15" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
-          <button type="button" class="gallery-card gallery-extra" data-index="15" aria-label="Uvećaj fotografiju rada 16">
-            <img src="img/gallery16.jpg" alt="Parket Antic Niš - rad 16" width="600" height="450" loading="lazy" decoding="async" />
-            <span class="gallery-zoom-badge" aria-hidden="true">+</span>
-          </button>
+        <div class="gallery-swiper reveal-up" id="gallerySwiper">
+          <div class="gallery-track" id="galleryTrack">
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery1.jpg" alt="Parket Antic Niš - rad 1" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery2.jpg" alt="Parket Antic Niš - rad 2" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery3.jpg" alt="Parket Antic Niš - rad 3" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery4.jpg" alt="Parket Antic Niš - rad 4" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery5.jpg" alt="Parket Antic Niš - rad 5" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery6.jpg" alt="Parket Antic Niš - rad 6" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery7.jpg" alt="Parket Antic Niš - rad 7" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery8.jpg" alt="Parket Antic Niš - rad 8" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery9.jpg" alt="Parket Antic Niš - rad 9" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery10.jpg" alt="Parket Antic Niš - rad 10" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery11.jpg" alt="Parket Antic Niš - rad 11" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery12.jpg" alt="Parket Antic Niš - rad 12" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery13.jpg" alt="Parket Antic Niš - rad 13" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery14.jpg" alt="Parket Antic Niš - rad 14" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery15.jpg" alt="Parket Antic Niš - rad 15" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+            <div class="gallery-slide"><div class="gallery-box"><img src="img/gallery16.jpg" alt="Parket Antic Niš - rad 16" width="800" height="500" loading="lazy" decoding="async" /></div></div>
+          </div>
         </div>
 
-        <div class="gallery-actions text-center">
-          <button type="button" class="btn-pill btn-pill-primary" id="toggleGalleryBtn" aria-expanded="false">
-            <span id="toggleGalleryText">PRIKAŽI SVE FOTOGRAFIJE (16)</span>
-            <span class="btn-circle" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </button>
-        </div>
+        <div class="swiper-dots" id="galDots"></div>
       </div>
     </section>
 

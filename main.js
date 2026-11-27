@@ -571,106 +571,205 @@ document.addEventListener('DOMContentLoaded', () => {
     yearEl.textContent = new Date().getFullYear();
   }
 
-  /* ================= 9. FOTO GALERIJA (PRIKAŽI SVE + LIGHTBOX SA SWIPE PODRŠKOM) ================= */
-  const photoGalleryGrid = document.getElementById('photoGalleryGrid');
-  const toggleGalleryBtn = document.getElementById('toggleGalleryBtn');
-  const toggleGalleryText = document.getElementById('toggleGalleryText');
-  const galleryCards = Array.from(document.querySelectorAll('.gallery-card'));
+  /* ================= 9. FOTO GALERIJA 3D SWIPER + 2S AUTOPLAY + PROGRESS TRAKA ================= */
+  const gallerySwiper = document.getElementById('gallerySwiper');
+  const galleryTrack = document.getElementById('galleryTrack');
+  const galPrevBtn = document.getElementById('galPrev');
+  const galNextBtn = document.getElementById('galNext');
+  const galDotsWrap = document.getElementById('galDots');
 
-  const lightbox = document.getElementById('galleryLightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxCounter = document.getElementById('lightboxCounter');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxPrev = document.getElementById('lightboxPrev');
-  const lightboxNext = document.getElementById('lightboxNext');
-  const lightboxStage = document.getElementById('lightboxStage');
+  if (gallerySwiper && galleryTrack) {
+    const slides = Array.from(galleryTrack.children);
+    let galIndex = 0;
+    let currentOffset = 0;
+    let autoPlayTimer = null;
+    let isHovering = false;
 
-  if (photoGalleryGrid && toggleGalleryBtn) {
-    toggleGalleryBtn.addEventListener('click', () => {
-      const isExpanded = photoGalleryGrid.classList.toggle('expanded');
-      toggleGalleryBtn.classList.toggle('expanded', isExpanded);
-      toggleGalleryBtn.setAttribute('aria-expanded', String(isExpanded));
-      toggleGalleryText.textContent = isExpanded
-        ? 'PRIKAŽI MANJE FOTOGRAFIJA'
-        : `PRIKAŽI SVE FOTOGRAFIJE (${galleryCards.length})`;
+    slides.forEach((slide) => {
+      slide.style.opacity = '1';
+      slide.style.visibility = 'visible';
+      const img = slide.querySelector('img');
+      if (img) {
+        img.loading = 'eager';
+      }
     });
-  }
 
-  if (lightbox && galleryCards.length > 0) {
-    let activePhotoIdx = 0;
+    let progressBar = null;
+    if (galDotsWrap) {
+      galDotsWrap.className = 'gallery-progress-wrap';
+      galDotsWrap.innerHTML = '<div class="gallery-progress-bar" id="galProgressBar"></div>';
+      progressBar = document.getElementById('galProgressBar');
+    }
 
-    const showPhotoAt = async (idx) => {
-      activePhotoIdx = (idx + galleryCards.length) % galleryCards.length;
-      const targetImg = galleryCards[activePhotoIdx].querySelector('img');
-      const nextSrc = targetImg.getAttribute('src');
-      const nextAlt = targetImg.getAttribute('alt') || `Rad ${activePhotoIdx + 1}`;
+    const getVisibleCount = () => {
+      if (window.innerWidth <= 640) return 1;
+      if (window.innerWidth <= 991) return 2;
+      return 3;
+    };
 
-      lightboxCounter.textContent = `${activePhotoIdx + 1} / ${galleryCards.length}`;
-      lightboxImg.alt = nextAlt;
+    const getGap = () => parseFloat(window.getComputedStyle(galleryTrack).gap) || 24;
 
-      if (lightboxImg.getAttribute('src') !== nextSrc) {
-        lightboxImg.src = nextSrc;
-        if (typeof lightboxImg.decode === 'function') {
-          try {
-            await lightboxImg.decode();
-          } catch (e) {
-            // ignorisati ako pregledač prekine dekodiranje pri brzom listanju
-          }
-        }
+    const layoutSlides = () => {
+      const visible = getVisibleCount();
+      const gap = getGap();
+      const containerWidth = gallerySwiper.clientWidth;
+      if (!containerWidth || !slides.length) return 0;
+
+      const slideWidth = (containerWidth - gap * (visible - 1)) / visible;
+      slides.forEach((slide) => {
+        slide.style.flex = `0 0 ${slideWidth}px`;
+        slide.style.width = `${slideWidth}px`;
+      });
+
+      return slideWidth + gap;
+    };
+
+    const getMaxIndex = () => Math.max(0, slides.length - getVisibleCount());
+
+    const getMaxOffset = (step) => {
+      if (!step) return 0;
+      const visible = getVisibleCount();
+      const gap = getGap();
+      const totalWidth = slides.length * step - gap;
+      const viewportWidth = visible * step - gap;
+      return Math.max(0, totalWidth - viewportWidth);
+    };
+
+    const apply3DEffect = (offsetPx, step) => {
+      if (!step) return;
+      const visible = getVisibleCount();
+      const centerPos = offsetPx / step + (visible - 1) / 2;
+
+      slides.forEach((slide, idx) => {
+        const dist = idx - centerPos;
+        const clamped = Math.max(-1.5, Math.min(1.5, dist));
+        const rotateY = -clamped * 9;
+        const scale = 1 - Math.min(0.05, Math.abs(clamped) * 0.025);
+
+        slide.style.transform = `rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+        slide.style.opacity = '1';
+      });
+    };
+
+    const updateProgress = (maxOffset) => {
+      if (!progressBar) return;
+      const ratio = maxOffset === 0 ? 1 : currentOffset / maxOffset;
+      const barWidthPct = 28;
+      const maxMovePct = 100 - barWidthPct;
+
+      progressBar.style.width = `${barWidthPct}%`;
+      progressBar.style.transform = `translateX(${(ratio * (maxMovePct / barWidthPct) * 100).toFixed(1)}%)`;
+    };
+
+    const updateGallerySlider = (animate = true) => {
+      const step = layoutSlides();
+      if (!step) return;
+
+      const maxIdx = getMaxIndex();
+      if (galIndex > maxIdx) galIndex = 0;
+      if (galIndex < 0) galIndex = maxIdx;
+
+      const maxOffset = getMaxOffset(step);
+      currentOffset = Math.min(maxOffset, galIndex * step);
+
+      galleryTrack.classList.toggle('is-dragging', !animate);
+      galleryTrack.style.transform = `translateX(-${currentOffset}px)`;
+      apply3DEffect(currentOffset, step);
+      updateProgress(maxOffset);
+    };
+
+    const stopAutoPlay = () => {
+      if (autoPlayTimer) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
       }
     };
 
-    const openLightbox = (idx) => {
-      showPhotoAt(idx);
-      lightbox.classList.add('active');
-      lightbox.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+    const startAutoPlay = () => {
+      stopAutoPlay();
+      if (isHovering || getMaxIndex() === 0) return;
+
+      autoPlayTimer = setInterval(() => {
+        galIndex = galIndex >= getMaxIndex() ? 0 : galIndex + 1;
+        updateGallerySlider(true);
+      }, 2000);
     };
 
-    const closeLightbox = () => {
-      lightbox.classList.remove('active');
-      lightbox.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
+    if (galPrevBtn) {
+      galPrevBtn.addEventListener('click', () => {
+        galIndex = galIndex <= 0 ? getMaxIndex() : galIndex - 1;
+        updateGallerySlider(true);
+        startAutoPlay();
+      });
+    }
+
+    if (galNextBtn) {
+      galNextBtn.addEventListener('click', () => {
+        galIndex = galIndex >= getMaxIndex() ? 0 : galIndex + 1;
+        updateGallerySlider(true);
+        startAutoPlay();
+      });
+    }
+
+    gallerySwiper.addEventListener('mouseenter', () => {
+      isHovering = true;
+      stopAutoPlay();
+    });
+
+    gallerySwiper.addEventListener('mouseleave', () => {
+      isHovering = false;
+      startAutoPlay();
+    });
+
+    let startX = 0;
+    let isDragging = false;
+
+    const onStart = (x) => {
+      startX = x;
+      isDragging = true;
+      stopAutoPlay();
+      galleryTrack.classList.add('is-dragging');
     };
 
-    galleryCards.forEach((card, idx) => {
-      card.addEventListener('click', () => openLightbox(idx));
+    const onMove = (x) => {
+      if (!isDragging) return;
+      const step = layoutSlides();
+      const delta = x - startX;
+      const liveOffset = Math.max(0, Math.min(getMaxOffset(step), currentOffset - delta));
+      galleryTrack.style.transform = `translateX(-${liveOffset}px)`;
+      apply3DEffect(liveOffset, step);
+    };
+
+    const onEnd = (x) => {
+      if (!isDragging) return;
+      isDragging = false;
+      const diff = x - startX;
+
+      if (diff < -45) {
+        galIndex = galIndex >= getMaxIndex() ? 0 : galIndex + 1;
+      } else if (diff > 45) {
+        galIndex = galIndex <= 0 ? getMaxIndex() : galIndex - 1;
+      }
+
+      updateGallerySlider(true);
+      startAutoPlay();
+    };
+
+    gallerySwiper.addEventListener('touchstart', (e) => onStart(e.touches[0].clientX), { passive: true });
+    gallerySwiper.addEventListener('touchmove', (e) => onMove(e.touches[0].clientX), { passive: true });
+    gallerySwiper.addEventListener('touchend', (e) => onEnd(e.changedTouches[0].clientX), { passive: true });
+
+    gallerySwiper.addEventListener('mousedown', (e) => onStart(e.clientX));
+    window.addEventListener('mousemove', (e) => onMove(e.clientX));
+    window.addEventListener('mouseup', (e) => {
+      if (isDragging) onEnd(e.clientX);
     });
 
-    lightboxPrev.addEventListener('click', () => showPhotoAt(activePhotoIdx - 1));
-    lightboxNext.addEventListener('click', () => showPhotoAt(activePhotoIdx + 1));
-    lightboxClose.addEventListener('click', closeLightbox);
-
-    lightboxStage.addEventListener('click', (e) => {
-      if (e.target === lightboxStage) closeLightbox();
+    window.addEventListener('resize', () => {
+      updateGallerySlider(false);
     });
 
-    // Tastatura (Levo, Desno, Escape)
-    document.addEventListener('keydown', (e) => {
-      if (!lightbox.classList.contains('active')) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') showPhotoAt(activePhotoIdx - 1);
-      if (e.key === 'ArrowRight') showPhotoAt(activePhotoIdx + 1);
-    });
-
-    // Swipe prstom levo/desno na telefonu u Lightbox-u
-    let lbTouchStartX = 0;
-    lightbox.addEventListener(
-      'touchstart',
-      (e) => {
-        lbTouchStartX = e.touches[0].clientX;
-      },
-      { passive: true }
-    );
-
-    lightbox.addEventListener(
-      'touchend',
-      (e) => {
-        const diff = e.changedTouches[0].clientX - lbTouchStartX;
-        if (diff < -40) showPhotoAt(activePhotoIdx + 1);
-        if (diff > 40) showPhotoAt(activePhotoIdx - 1);
-      },
-      { passive: true }
-    );
+    updateGallerySlider(false);
+    startAutoPlay();
   }
 });

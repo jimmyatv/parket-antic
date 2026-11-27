@@ -1860,105 +1860,108 @@ h1, h2, h3, h4 {
   }
 }
 
-/* ================= FOTO GALERIJA (16 SLIKA RAZLIČITIH DIMENZIJA) + LIGHTBOX ================= */
+/* ================= FOTO GALERIJA 3D SWIPER + PROGRESS TRAKA ================= */
 .gallery-section {
   background-color: #fbf9f9;
   border-top: 1px solid var(--surface-border);
 }
 
-.gallery-section h2 {
-  font-size: clamp(2rem, 3.6vw, 3rem);
-  font-weight: 800;
-  color: var(--text-dark);
+.gallery-swiper {
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+  perspective: 1100px;
+  padding: 12px 0 8px;
 }
 
-.gallery-subtitle {
-  color: var(--text-muted);
-  font-size: 0.94rem;
-  max-width: 340px;
+.gallery-swiper:active {
+  cursor: grabbing;
 }
 
-.photo-gallery-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+.gallery-track {
+  display: flex;
+  gap: 24px;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.22, 0.8, 0.36, 1);
+  will-change: transform;
 }
 
-.gallery-card {
-  position: relative;
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  padding: 0;
-  border: 1px solid var(--surface-border);
-  border-radius: 16px;
+.gallery-track.is-dragging {
+  transition: none;
+}
+
+.gallery-slide {
+  flex: 0 0 calc(33.333% - 16px);
+  min-width: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.48s cubic-bezier(0.22, 0.8, 0.36, 1), opacity 0.45s ease;
+  will-change: transform, opacity;
+}
+
+.gallery-track.is-dragging .gallery-slide {
+  transition: none;
+}
+
+.gallery-box {
+  height: 300px;
+  border-radius: var(--radius-lg);
   overflow: hidden;
   background-color: var(--surface-soft);
-  cursor: pointer;
-  transition: transform 0.32s ease, box-shadow 0.32s ease;
+  border: 1px solid var(--surface-border);
+  box-shadow: 0 14px 28px rgba(34, 20, 20, 0.08);
 }
 
-.gallery-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 28px rgba(34, 20, 20, 0.14);
-}
-
-.gallery-card img {
+.gallery-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 0.5s ease;
-}
-
-.gallery-card:hover img {
-  transform: scale(1.05);
-}
-
-/* Uklonjen plus kružić */
-/* Diskretna tamna staklena Expand ikonica (bez menjanja HTML-a) */
-.gallery-zoom-badge {
-  position: absolute;
-  right: 10px;
-  bottom: 10px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: rgba(24, 12, 12, 0.62);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  font-size: 0; /* sakriva stari tekstualni plus (+) */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 2;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='15 3 21 3 21 9'/%3E%3Cpolyline points='9 21 3 21 3 15'/%3E%3Cline x1='21' y1='3' x2='14' y2='10'/%3E%3Cline x1='3' y1='21' x2='10' y2='14'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: center;
-  transition: background-color 0.25s ease, transform 0.25s ease;
-}
-
-.gallery-card:hover .gallery-zoom-badge {
-  background-color: var(--primary);
-  transform: scale(1.08);
-}
-
-/* Sakriva slike 9-16 dok se ne klikne "Prikaži sve" */
-.gallery-card.gallery-extra {
-  display: none;
-}
-
-.photo-gallery-grid.expanded .gallery-card.gallery-extra {
   display: block;
 }
 
-.gallery-actions {
-  margin-top: 36px;
+/* Nova traka napretka umesto tačkica na dnu galerije */
+.gallery-progress-wrap {
+  width: min(340px, 82%);
+  height: 5px;
+  margin: 26px auto 0;
+  border-radius: 999px;
+  background-color: #e4d7d7;
+  overflow: hidden;
 }
 
-#toggleGalleryBtn.expanded .btn-circle {
-  transform: rotate(180deg);
+.gallery-progress-bar {
+  height: 100%;
+  width: 25%;
+  border-radius: 999px;
+  background-color: var(--primary);
+  transition: width 0.4s cubic-bezier(0.22, 0.8, 0.36, 1), transform 0.4s cubic-bezier(0.22, 0.8, 0.36, 1);
+  will-change: transform, width;
+}
+
+@media (max-width: 991px) {
+  .gallery-slide {
+    flex: 0 0 calc(50% - 12px);
+  }
+
+  .gallery-box {
+    height: 260px;
+  }
+}
+
+@media (max-width: 640px) {
+  .gallery-swiper {
+    perspective: 850px;
+  }
+
+  .gallery-slide {
+    flex: 0 0 100%;
+  }
+
+  .gallery-box {
+    height: 250px;
+  }
 }
 
 /* Lightbox preko celog ekrana - visok z-index da X bude iznad svega */
