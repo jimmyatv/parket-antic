@@ -570,7 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
   }
-/* ================= 9. LAGANA FOTO GALERIJA ================= */
+/* ================= 9. LAGANA FOTO GALERIJA + BEZBEDAN AUTO-SLIDE ================= */
   const gallerySwiper = document.getElementById('gallerySwiper');
   const galleryTrack = document.getElementById('galleryTrack');
   const galPrevBtn = document.getElementById('galPrev');
@@ -580,6 +580,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const galSlides = Array.from(galleryTrack.children);
     let galIndex = 0;
     let galStartX = 0;
+    let galTimer = null;
+    let isGalInView = false;
+    let isGalPaused = false;
+    let isGalMouseDown = false;
+    let lastGalWidth = window.innerWidth;
 
     const getGalPerView = () => {
       if (window.innerWidth <= 640) return 1;
@@ -589,23 +594,46 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const getGalMax = () => Math.max(0, galSlides.length - getGalPerView());
 
-    const moveGallery = (idx) => {
-      const maxIdx = getGalMax();
-      galIndex = Math.max(0, Math.min(idx, maxIdx));
+    const moveGallery = (idx, animate = true) => {
       if (!galSlides.length) return;
-      const step = galSlides[0].getBoundingClientRect().width + 24;
+      const maxIdx = getGalMax();
+      if (idx > maxIdx) galIndex = 0;
+      else if (idx < 0) galIndex = maxIdx;
+      else galIndex = idx;
+
+      const step = galSlides[0].offsetWidth + 24;
+      galleryTrack.style.transition = animate
+        ? 'transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1)'
+        : 'none';
       galleryTrack.style.transform = `translateX(-${galIndex * step}px)`;
+    };
+
+    const stopGalAuto = () => {
+      if (galTimer) {
+        clearInterval(galTimer);
+        galTimer = null;
+      }
+    };
+
+    const startGalAuto = () => {
+      stopGalAuto();
+      if (!isGalInView || isGalPaused || getGalMax() === 0) return;
+      galTimer = setInterval(() => {
+        moveGallery(galIndex + 1, true);
+      }, 2800);
     };
 
     if (galPrevBtn) {
       galPrevBtn.addEventListener('click', () => {
-        moveGallery(galIndex <= 0 ? getGalMax() : galIndex - 1);
+        moveGallery(galIndex - 1, true);
+        startGalAuto();
       });
     }
 
     if (galNextBtn) {
       galNextBtn.addEventListener('click', () => {
-        moveGallery(galIndex >= getGalMax() ? 0 : galIndex + 1);
+        moveGallery(galIndex + 1, true);
+        startGalAuto();
       });
     }
 
@@ -613,6 +641,8 @@ document.addEventListener('DOMContentLoaded', () => {
       'touchstart',
       (e) => {
         galStartX = e.touches[0].clientX;
+        isGalPaused = true;
+        stopGalAuto();
       },
       { passive: true }
     );
@@ -621,16 +651,69 @@ document.addEventListener('DOMContentLoaded', () => {
       'touchend',
       (e) => {
         const diff = e.changedTouches[0].clientX - galStartX;
-        if (diff < -40) moveGallery(galIndex >= getGalMax() ? 0 : galIndex + 1);
-        if (diff > 40) moveGallery(galIndex <= 0 ? getGalMax() : galIndex - 1);
+        if (diff < -40) moveGallery(galIndex + 1, true);
+        else if (diff > 40) moveGallery(galIndex - 1, true);
+        isGalPaused = false;
+        startGalAuto();
       },
       { passive: true }
     );
 
+    gallerySwiper.addEventListener(
+      'touchcancel',
+      () => {
+        isGalPaused = false;
+        startGalAuto();
+      },
+      { passive: true }
+    );
+
+    gallerySwiper.addEventListener('mouseenter', () => {
+      isGalPaused = true;
+      stopGalAuto();
+    });
+
+    gallerySwiper.addEventListener('mouseleave', () => {
+      isGalPaused = false;
+      startGalAuto();
+    });
+
+    gallerySwiper.addEventListener('mousedown', (e) => {
+      isGalMouseDown = true;
+      galStartX = e.clientX;
+    });
+
+    window.addEventListener('mouseup', (e) => {
+      if (!isGalMouseDown) return;
+      isGalMouseDown = false;
+      const diff = e.clientX - galStartX;
+      if (diff < -50) moveGallery(galIndex + 1, true);
+      else if (diff > 50) moveGallery(galIndex - 1, true);
+    });
+
+    if ('IntersectionObserver' in window) {
+      const galObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            isGalInView = entry.isIntersecting;
+            if (isGalInView) startGalAuto();
+            else stopGalAuto();
+          });
+        },
+        { threshold: 0.2 }
+      );
+      galObserver.observe(gallerySwiper);
+    } else {
+      isGalInView = true;
+      startGalAuto();
+    }
+
     window.addEventListener(
       'resize',
       () => {
-        moveGallery(galIndex);
+        if (window.innerWidth === lastGalWidth) return;
+        lastGalWidth = window.innerWidth;
+        moveGallery(galIndex, false);
       },
       { passive: true }
     );

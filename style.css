@@ -1860,7 +1860,7 @@ h1, h2, h3, h4 {
   }
 }
 
-/* ================= LAGANA FOTO GALERIJA ================= */
+/* ================= LAGANA FOTO GALERIJA (OŠTRE IVICE + SENKA) ================= */
 .gallery-section {
   background-color: #fbf9f9;
   border-top: 1px solid var(--surface-border);
@@ -1868,14 +1868,20 @@ h1, h2, h3, h4 {
 
 .gallery-swiper {
   overflow: hidden;
+  cursor: grab;
   user-select: none;
   touch-action: pan-y;
+  padding: 8px 0 32px; /* prostor dole da se box-shadow vidi u celosti */
+}
+
+.gallery-swiper:active {
+  cursor: grabbing;
 }
 
 .gallery-track {
   display: flex;
   gap: 24px;
-  transition: transform 0.35s ease;
+  transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .gallery-slide {
@@ -1885,10 +1891,11 @@ h1, h2, h3, h4 {
 
 .gallery-box {
   height: 300px;
-  border-radius: var(--radius-lg);
+  border-radius: 0;
   overflow: hidden;
-  background-color: var(--surface-soft);
-  border: 1px solid var(--surface-border);
+  background-color: var(--white);
+  border: 1px solid rgba(34, 20, 20, 0.08);
+  box-shadow: 0 18px 28px -8px rgba(34, 20, 20, 0.24);
 }
 
 .gallery-box img {
@@ -1916,41 +1923,5 @@ h1, h2, h3, h4 {
 
   .gallery-box {
     height: 250px;
-  }
-}
-
-.btn-messenger i {
-  font-size: 1.35rem;
-  line-height: 1;
-}
-
-/* Slika zakucana u oba okvira: popunjava div, prati resize i čuva glavu u kadru */
-.about-img-main {
-  overflow: hidden;
-  height: 360px;
-}
-
-.about-img-sub {
-  overflow: hidden;
-  height: 220px;
-}
-
-.about-img-main img,
-.about-img-sub img {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: 50% 12%;
-  display: block;
-}
-
-@media (max-width: 680px) {
-  .about-img-main {
-    height: 280px;
-  }
-
-  .about-img-sub {
-    height: 170px;
   }
 }
