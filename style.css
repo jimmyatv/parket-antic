@@ -1965,15 +1965,15 @@ h1, h2, h3, h4 {
 .lightbox-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(14, 8, 8, 0.95);
-  backdrop-filter: blur(6px);
+  background-color: rgba(14, 8, 8, 0.96);
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.28s ease, visibility 0.28s ease;
+  isolation: isolate;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
 .lightbox-overlay.active {

@@ -599,12 +599,25 @@ document.addEventListener('DOMContentLoaded', () => {
   if (lightbox && galleryCards.length > 0) {
     let activePhotoIdx = 0;
 
-    const showPhotoAt = (idx) => {
+    const showPhotoAt = async (idx) => {
       activePhotoIdx = (idx + galleryCards.length) % galleryCards.length;
       const targetImg = galleryCards[activePhotoIdx].querySelector('img');
-      lightboxImg.src = targetImg.getAttribute('src');
-      lightboxImg.alt = targetImg.getAttribute('alt') || `Rad ${activePhotoIdx + 1}`;
+      const nextSrc = targetImg.getAttribute('src');
+      const nextAlt = targetImg.getAttribute('alt') || `Rad ${activePhotoIdx + 1}`;
+
       lightboxCounter.textContent = `${activePhotoIdx + 1} / ${galleryCards.length}`;
+      lightboxImg.alt = nextAlt;
+
+      if (lightboxImg.getAttribute('src') !== nextSrc) {
+        lightboxImg.src = nextSrc;
+        if (typeof lightboxImg.decode === 'function') {
+          try {
+            await lightboxImg.decode();
+          } catch (e) {
+            // ignorisati ako pregledač prekine dekodiranje pri brzom listanju
+          }
+        }
+      }
     };
 
     const openLightbox = (idx) => {
