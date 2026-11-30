@@ -620,7 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!isGalInView || isGalPaused || getGalMax() === 0) return;
       galTimer = setInterval(() => {
         moveGallery(galIndex + 1, true);
-      }, 2800);
+      }, 1800);
     };
 
     if (galPrevBtn) {
